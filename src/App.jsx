@@ -1,197 +1,207 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
-  Award,
-  Crown,
-  X,
   Github,
   Linkedin,
   Mail,
-  Phone,
-  Globe,
   MapPin,
-  Code2,
-  BrainCircuit,
-  Layout,
-  Database,
-  Server,
-  Workflow,
-  ShieldCheck,
-  Network,
-  Cpu,
   GraduationCap,
-  BadgeCheck,
-  Sparkles,
-  Layers,
-  Terminal,
-  Boxes,
+  Download,
+  X,
+  ShieldCheck,
+  FileCode2,
 } from "lucide-react";
 
-const VIDEO_URL =
-  "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260606_154941_df1a96e1-a06f-450c-bd02-d863414cc1a0.mp4";
-
 const NAV_LINKS = [
-  { label: "About", href: "#about" },
-  { label: "Skills", href: "#skills" },
-  { label: "Linux", href: "#linux" },
+  { label: "Projects", href: "#projects" },
   { label: "Experience", href: "#experience" },
+  { label: "Linux", href: "#linux" },
+  { label: "Skills", href: "#skills" },
   { label: "Contact", href: "#contact" },
 ];
 
-const SKILLS = [
+const FLAGSHIPS = [
   {
-    icon: Code2,
-    title: "Languages",
-    items: "Python · Java · C · Bash · SQL · Assembly",
+    name: "pipelineguard",
+    pitch: "CI/CD security gate — one command, pass/fail exit codes.",
+    desc: "Scans staged changes and git history for secrets (18 rules + entropy, redacted output), audits dependencies against OSV with a license denylist and a CycloneDX 1.5 SBOM, and runs 19 checks on Dockerfiles, GitHub Actions workflows and repo hygiene (unpinned actions, write-all permissions, pull_request_target, script injection, committed .env files). A policy file turns findings into a CI exit code with severity thresholds, budgets and expiring allowances.",
+    stats: ["344 tests", "10,273 lines", "18 secret rules", "SARIF 2.1.0"],
+    tags: ["Python", "OSV", "CycloneDX", "GitHub Actions", "pre-commit"],
+    href: "https://github.com/dev-rudran/pipelineguard",
+    output: `pipelineguard 0.1.0  target: examples/vulnerable-repo
+
+secrets  (11 finding(s), 0.03s)
+  CRITICAL PIPE-SEC-001   .env:2
+           AWS access key ID detected. Redacted value: AKIA...6HHC.
+  CRITICAL PIPE-SEC-002   .env:3
+           AWS secret access key detected. Redacted value: wJal...EY00.
+  CRITICAL PIPE-SEC-003   .env:4
+           GitHub token detected. Redacted value: ghp_...J4R0.
+  HIGH     PIPE-SEC-018   .env:5
+           Generic credential assignment detected. Redacted value: rJCZ...FCB8.
+  CRITICAL PIPE-SEC-008   .env:6
+           Stripe live secret key detected. Redacted value: sk_l...BVrJ.
+  HIGH     PIPE-SEC-006   .env:7
+           Slack token detected. Redacted value: xoxb...ghij.`,
   },
   {
-    icon: BrainCircuit,
-    title: "AI & Machine Learning",
-    items: "TensorFlow · scikit-learn · NumPy · Pandas · Neural Networks",
+    name: "cloudrift",
+    pitch: "Policy-as-code scanner for Terraform plans and Kubernetes YAML.",
+    desc: "49 declarative policies (31 AWS, 18 Kubernetes) covering storage, network, IAM, database, compute, messaging and logging, plus workloads, RBAC, secrets and network policy on the Kubernetes side. Fully offline — no cloud API calls, no credentials, no terraform or kubectl binary needed. Understands TF modules, replacements and cross-resource references; handles multi-document K8s YAML with source line numbers, through a small validated expression language (no eval).",
+    stats: ["398 tests", "7,714 lines", "49 policies", "Py 3.10–3.13 CI"],
+    tags: ["Python", "Terraform", "Kubernetes", "SARIF"],
+    href: "https://github.com/dev-rudran/cloudrift",
+    output: `cloudrift 0.1.0
+Targets: examples/vulnerable
+Policies: 49   Resources: 23
+
+CRITICAL (8)
+  CLDR-0001  S3 bucket ACL grants public access
+    resource: aws_s3_bucket.logs
+    fix: Set acl = "private" and remove public grants.
+
+  CLDR-0013  IAM policy grants full administrative access
+    resource: aws_iam_policy.admin
+    fix: Remove the statement. Use a dedicated break-glass role with MFA.
+
+  CLDR-0014  Root account access key is declared
+    resource: aws_iam_access_key.root
+    fix: Delete root access keys. Use IAM roles or federation instead.`,
   },
   {
-    icon: Layout,
-    title: "Web Development",
-    items: "HTML5 · CSS3 · JavaScript · React · Figma · UI/UX",
+    name: "argus-detect",
+    pitch: "Streaming Linux log detection engine, mapped to MITRE ATT&CK.",
+    desc: "36 bundled rules covering 48 ATT&CK technique IDs — SSH brute force and password spraying, login-after-failures, cron/systemd persistence, log and audit tampering, reverse shells, credential file access. Reads OpenSSH auth logs, RFC 3164/5424 syslog, JSON-lines and auditd with auto-detected format; malformed lines are counted, not fatal. Detection logic lives in versioned YAML behind a small rule language with sliding-window thresholds, distinct-value counts and two-stage sequences. One runtime dependency, no network, no database, no agent.",
+    stats: ["273 tests", "8,542 lines", "36 rules", "48 ATT&CK IDs"],
+    tags: ["Python", "YAML rules", "MITRE ATT&CK", "SARIF"],
+    href: "https://github.com/dev-rudran/argus-detect",
+    output: `argus 0.1.0  detection report
+rules 36  |  events 196  |  files 9  |  malformed 144
+window 2026-11-03 03:00:01 .. 2026-11-10 03:55:01 UTC
+
+CRITICAL  ARGUS-0004  SSH login succeeds after repeated failures
+  group: src_ip=91.240.118.172   logsource: linux/sshd
+  ATT&CK: T1078 Valid Accounts; T1110.001 Password Guessing; T1021.004 SSH
+  evidence (4 of 4 matched events):
+    02:20:20  sshd  Failed password for root from 91.240.118.172 port 40224
+    02:20:30  sshd  Failed password for root from 91.240.118.172 port 40226
+    02:30:14  sshd  Accepted password for deploy from 91.240.118.172 port 44322
+
+CRITICAL  ARGUS-0018  Shadow password file accessed
+  ATT&CK: T1003 OS Credential Dumping; T1552.001 Credentials In Files`,
   },
   {
-    icon: Database,
-    title: "Databases & Data",
-    items: "SQL · Oracle · Database Design · Query Optimization",
+    name: "aegis-audit",
+    pitch: "CIS-aligned Linux hardening auditor with weighted scoring.",
+    desc: "81 rules across SSH, kernel params, filesystem permissions, accounts/passwords, logging/auditd, firewall, packages, services and crypto, each tied to a CIS reference. Scoring is weighted by severity rather than a raw pass rate, with per-category A–F grades and gates on minimum score or severity. Exceptions expire so accepted risk can't go stale silently, and baselines plus a diff command catch regressions. Remediation is dry-run by default with structured fixes only — no shell — and atomic file replacement with backups. Can audit a mounted image or container filesystem via --root with symlink-escape protection.",
+    stats: ["155 tests", "9,804 lines", "81 rules", "A–F grading"],
+    tags: ["Python", "CIS Benchmarks", "SARIF", "Remediation"],
+    href: "https://github.com/dev-rudran/aegis-audit",
+    output: `$ aegis --help
+usage: aegis [-h] [--version] [--root PATH] [-f {console,json,md,html,sarif}]
+             [-o PATH] [--baseline PATH] [--category NAME] [--tag TAG]
+             [--fail-on {critical,high,medium,low,never}] [--min-score N]
+             [--remediate] [--apply] [--no-color] [--quiet] COMMAND ...
+
+CIS-aligned Linux host hardening auditor with weighted scoring,
+time-bound exceptions, safe remediation, and CI-ready reports.
+
+  audit     evaluate the rule pack against a host (default command)
+  rules     inspect and validate rule packs
+  explain   explain what a rule checks and how to fix it
+  diff      compare two JSON audit reports`,
+  },
+];
+
+const SMALL_PROJECTS = [
+  {
+    name: "Secure Login System",
+    desc: "bcrypt hashing, brute-force lockout, per-IP rate limiting, opaque session tokens with auto-expiry, username/email enumeration protection. All auth logic server-side.",
+    tags: ["Python", "PostgreSQL", "Supabase Edge Functions"],
+    href: "https://github.com/dev-rudran/Secure-Login-System",
   },
   {
-    icon: Server,
-    title: "Backend & Systems",
-    items: "Arch Linux · RHEL / Ubuntu · Bash · Server Config & Deployment",
+    name: "Vulnerability Scanner",
+    desc: "Scanner for authorised web and local targets, written to understand detection logic hands-on rather than just run a tool.",
+    tags: ["Python"],
+    href: "https://github.com/dev-rudran/Vulnerability-Scanner",
   },
   {
-    icon: Workflow,
-    title: "DevOps & Tools",
-    items: "Git · GitHub Actions · CI/CD · Docker · Agile / Jira",
+    name: "Password Strength Checker",
+    desc: "Scores passwords in real time, fully client-side — no storage, no logging, no API calls.",
+    tags: ["React", "Vite"],
+    href: "https://github.com/dev-rudran/Password-Strength-Test",
   },
   {
-    icon: ShieldCheck,
-    title: "Cybersecurity",
-    items: "Nmap · Wireshark · Burp Suite · OWASP · Security Hardening",
+    name: "Encrypted-Chat",
+    desc: "Peer-to-peer encrypted chat client written in Python.",
+    tags: ["Python", "Cryptography"],
+    href: "https://github.com/dev-rudran/Encrypted-Chat",
   },
   {
-    icon: Network,
-    title: "Networking",
-    items: "TCP/IP · DNS · DHCP · OSI Model · Troubleshooting",
-  },
-  {
-    icon: Cpu,
-    title: "Hardware & IT Support",
-    items: "PC Building · Diagnostics · OS Configuration · IT Support",
+    name: "LockedIn / FitStake",
+    desc: "Landing page for a social fitness betting app concept.",
+    tags: ["React"],
+    href: "https://dev-rudran.github.io/LockedIn/",
   },
 ];
 
 const EXPERIENCE = [
   {
-    role: "Open Source Developer & Contributor",
-    org: "Plutonium · XLabs · AtlasOS · KernelOS",
-    period: "2021 — Present",
+    role: "Sales Supervisor & GDS Operator",
+    org: "Dyninno Group, Riga",
+    period: "Apr 2025 — Nov 2026",
     points: [
-      "Contributed bug fixes, feature enhancements and code optimizations to production-grade open source projects.",
-      "Collaborated with distributed teams of developers across the globe using Git and GitHub.",
-      "Owned codebase navigation, pull request management and code review processes.",
+      "Led a sales team end to end: coaching, day-to-day performance and escalations.",
+      "A team I hired and trained from scratch made USD 5,000 profit in its first month.",
+      "Operate GDS travel booking platforms for reservation management.",
+      "Resolve technical and operational queries, translating system behaviour into plain language for customers.",
     ],
   },
   {
-    role: "Travel Agent & GDS Operator",
-    org: "Dyninno",
-    period: "2025 — Present",
+    role: "Hardware Manager & PC Build Specialist",
+    org: "Aarush InfoTech, Delhi",
+    period: "Dec 2022 — Oct 2023",
     points: [
-      "Operate Global Distribution System (GDS) platforms for travel booking and reservation management.",
-      "Process customer travel arrangements with precision while guiding clients through technical and operational questions.",
+      "Built and configured custom systems for enterprise and individual clients.",
+      "Diagnosed and resolved hardware and software faults for 50+ customers.",
+      "Handled OS installation, driver management, optimisation and component sourcing.",
     ],
   },
   {
-    role: "Custom PC Builder & IT Support Specialist",
-    org: "Aarush InfoTech",
-    period: "2022 — 2023",
+    role: "Technical & Sales Support Consultant",
+    org: "Azure Telecom, India",
+    period: "Apr 2022 — Nov 2022",
     points: [
-      "Built and configured custom computers for enterprise and individual clients.",
-      "Resolved hardware and software issues for 50+ customers, including OS installation and system optimization.",
-      "Managed inventory and coordinated with suppliers for hardware components.",
-    ],
-  },
-  {
-    role: "Technical & Sales Support",
-    org: "Azure Telecom",
-    period: "2022",
-    points: [
-      "Provided technical support for telecommunications products and services.",
-      "Assisted customers with troubleshooting, account management and retention initiatives.",
-    ],
-  },
-  {
-    role: "Personal Trainer & Floor Manager",
-    org: "Iron Kingdom",
-    period: "2019 — 2020",
-    points: [
-      "Delivered personalized fitness programs to a diverse clientele while managing gym floor operations.",
-      "Built strong interpersonal and leadership skills in a high-energy environment.",
+      "Technical support and troubleshooting for telecom products and services.",
+      "Account management and retention conversations with customers.",
     ],
   },
 ];
 
-const PROJECTS = [
+const SKILL_GROUPS = [
+  { title: "Languages", items: "Python · JavaScript · SQL · Java · C · Bash" },
+  { title: "Web", items: "HTML5 · CSS3 · React · Vite · REST APIs" },
   {
-    name: "Plutonium",
-    tag: "Call of Duty Community Platform",
-    desc: "High-traffic community game platform — shipped code optimizations and feature work that improved stability for thousands of daily players.",
+    title: "Systems & DevOps",
+    items: "Linux (RHEL, Ubuntu) · system administration · server configuration · Git/GitHub · GitHub Actions · CI/CD · Docker (basics) · SSH hardening",
   },
+  { title: "Databases", items: "PostgreSQL · SQL · schema design · query optimisation · Oracle" },
   {
-    name: "XLabs",
-    tag: "Client-Side Engineering",
-    desc: "Contributed fixes and build tooling for a modded game client, navigating a large legacy codebase with disciplined PR practices.",
+    title: "Security",
+    items: "Authentication & session management · bcrypt hashing · rate limiting · OWASP Top 10 · vulnerability assessment · Nmap · Wireshark · Burp Suite · firewall configuration · log monitoring",
   },
-  {
-    name: "AtlasOS",
-    tag: "Windows Optimization Framework",
-    desc: "Community feature development for an open source Windows performance framework used by a worldwide user base.",
-  },
-  {
-    name: "Kernel Tinkering",
-    tag: "System-Level Tooling",
-    desc: "Low-level system utilities and hardening work for Kernel — deep Linux, boot and performance fundamentals, powered by my Arch-based daily workflow.",
-  },
+  { title: "Data & ML", items: "Pandas · NumPy · scikit-learn · Matplotlib · data cleaning · model evaluation" },
 ];
 
-const EDUCATION = [
-  {
-    title: "B.Sc. Computer Science",
-    org: "Riga Technical University",
-    period: "2023 — 2026 (Expected)",
-    detail:
-      "Data Structures · Database Management · System Programming · Networking · Cybersecurity Fundamentals · Numerical Methods",
-  },
-  {
-    title: "Professional Fitness Training Certification",
-    org: "IFSI · SPEFL · EREPS Recognized",
-    period: "2023",
-    detail: "Demonstrates commitment to professional development and personal discipline.",
-  },
-  {
-    title: "Higher Secondary (HSSC) — Science with Computer Science",
-    org: "CBSE Board",
-    period: "2020 — 2022",
-  },
-  {
-    title: "Secondary School Certificate",
-    org: "CBSE Board",
-    period: "2018 — 2020",
-  },
-];
-
-const CERTIFICATIONS = [
-  "Arch Linux Power User — Daily Driver, AUR & System Administration",
-  "Open Source Community Contributor — Plutonium, XLabs, AtlasOS, KernelOS",
-  "Professional Fitness Training — IFSI, SPEFL, EREPS",
-  "System Administration & Linux Proficiency — Home Labs",
-  "McKinsey Forward Certification — Credly Verified",
-  "Web Development — Frontend, Backend & Databases",
+const CV_VARIANTS = [
+  { label: "Security (primary)", file: "security.pdf" },
+  { label: "Backend", file: "backend.pdf" },
+  { label: "DevOps", file: "devops.pdf" },
+  { label: "IT Support", file: "itsupport.pdf" },
+  { label: "Automation / QA", file: "automation.pdf" },
+  { label: "Frontend", file: "frontend.pdf" },
+  { label: "Sales / Customer Success", file: "sales.pdf" },
 ];
 
 function Reveal({ children, className = "", delay = 0 }) {
@@ -201,6 +211,10 @@ function Reveal({ children, className = "", delay = 0 }) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setVisible(true);
+      return;
+    }
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -220,8 +234,9 @@ function Reveal({ children, className = "", delay = 0 }) {
       className={className}
       style={{
         opacity: visible ? 1 : 0,
-        transform: visible ? "translateY(0)" : "translateY(30px)",
-        transition: `opacity 0.8s ease-out ${delay}ms, transform 0.8s ease-out ${delay}ms`,
+        transform: visible ? "translateY(0)" : "translateY(16px)",
+        transition:
+          "opacity 0.5s cubic-bezier(0.22,1,0.36,1) " + delay + "ms, transform 0.5s cubic-bezier(0.22,1,0.36,1) " + delay + "ms",
       }}
     >
       {children}
@@ -229,75 +244,75 @@ function Reveal({ children, className = "", delay = 0 }) {
   );
 }
 
-function SectionHeading({ eyebrow, title }) {
+function SectionHeading({ eyebrow, title, id }) {
   return (
-    <Reveal className="mb-12 sm:mb-16">
-      <p className="mb-3 text-[10px] uppercase tracking-[0.35em] text-white/50 sm:text-xs">
-        {eyebrow}
-      </p>
-      <h2 className="font-podium text-3xl uppercase leading-[0.92] tracking-tight sm:text-4xl lg:text-5xl">
+    <div className="mb-10 sm:mb-14">
+      <p className="mb-3 font-mono text-xs uppercase tracking-[0.3em] text-emerald-400/80">{eyebrow}</p>
+      <h2 id={id} className="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">
         {title}
       </h2>
-    </Reveal>
+    </div>
   );
 }
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [cvOpen, setCvOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-black text-white">
-      <Navbar menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
+    <div className="min-h-screen bg-[#0a0c0a] text-white">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[100] focus:rounded focus:bg-emerald-400 focus:px-4 focus:py-2 focus:text-black"
+      >
+        Skip to content
+      </a>
+      <Navbar setMenuOpen={setMenuOpen} />
       <MobileMenu menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
-      <Hero />
-      <About />
-      <Skills />
-      <Linux />
-      <Experience />
-      <Projects />
-      <Education />
-      <Contact />
+      <main id="main">
+        <Hero cvOpen={cvOpen} setCvOpen={setCvOpen} />
+        <Projects />
+        <Experience />
+        <Linux />
+        <Skills />
+        <Education />
+        <Contact />
+      </main>
       <Footer />
     </div>
   );
 }
 
-function Navbar({ menuOpen, setMenuOpen }) {
+function Navbar({ setMenuOpen }) {
   return (
-    <header className="absolute inset-x-0 top-0 z-40">
-      <nav className="flex items-center justify-between px-6 py-5 sm:px-10 lg:px-16 lg:py-7">
-        <a
-          href="#top"
-          className="font-podium text-2xl font-bold uppercase tracking-wider text-white sm:text-3xl"
-        >
-          Rudra&nbsp;Tushir
+    <header className="sticky inset-x-0 top-0 z-40 border-b border-white/10 bg-[#0a0c0a]/90 backdrop-blur">
+      <nav className="flex items-center justify-between px-6 py-4 sm:px-10 lg:px-16" aria-label="Primary">
+        <a href="#top" className="font-display text-lg font-semibold tracking-tight text-white">
+          Rudra Tushir
         </a>
-
-        <div className="hidden items-center gap-8 md:flex lg:gap-10">
+        <div className="hidden items-center gap-8 md:flex">
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className="font-inter text-sm uppercase tracking-widest text-white/80 transition hover:text-white"
+              className="font-mono text-xs uppercase tracking-widest text-white/70 transition hover:text-emerald-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-400"
             >
               {link.label}
             </a>
           ))}
+          <a
+            href="#contact"
+            className="rounded border border-emerald-400/40 px-4 py-2 font-mono text-xs uppercase tracking-widest text-emerald-400 transition hover:bg-emerald-400/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+          >
+            Contact
+          </a>
         </div>
-
-        <a
-          href="#contact"
-          className="group hidden items-center gap-2 border border-white/30 px-6 py-3 text-xs uppercase tracking-widest transition hover:border-white/60 hover:bg-white/10 md:inline-flex"
-        >
-          Get In Touch
-          <ArrowUpRight className="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-        </a>
-
         <button
           type="button"
           aria-label="Open menu"
+          aria-expanded="false"
           onClick={() => setMenuOpen(true)}
-          className="flex flex-col space-y-1.5 p-2 md:hidden"
+          className="flex flex-col gap-1.5 p-2 md:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400"
         >
           <span className="h-0.5 w-6 bg-white" />
           <span className="h-0.5 w-6 bg-white" />
@@ -309,52 +324,29 @@ function Navbar({ menuOpen, setMenuOpen }) {
 }
 
 function MobileMenu({ menuOpen, setMenuOpen }) {
-  const links = [...NAV_LINKS, { label: "Get In Touch", href: "#contact" }];
-  const isLast = (i) => i === links.length - 1;
-
+  if (!menuOpen) return null;
   return (
-    <div
-      className={`fixed inset-0 z-50 bg-black/95 backdrop-blur-sm transition-all duration-500 ${
-        menuOpen ? "visible opacity-100" : "invisible opacity-0"
-      }`}
-    >
-      <div className="flex items-center justify-between px-6 py-5 sm:px-10">
-        <span className="font-podium text-2xl font-bold uppercase tracking-wider text-white sm:text-3xl">
-          Rudra&nbsp;Tushir
-        </span>
+    <div className="fixed inset-0 z-50 bg-[#0a0c0a]" role="dialog" aria-modal="true">
+      <div className="flex items-center justify-between px-6 py-5">
+        <span className="font-display text-lg font-semibold">Rudra Tushir</span>
         <button
           type="button"
           aria-label="Close menu"
           onClick={() => setMenuOpen(false)}
-          className="p-2"
+          className="p-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400"
         >
-          <X className="h-7 w-7 text-white" />
+          <X className="h-6 w-6" />
         </button>
       </div>
-
-      <div className="flex h-[calc(100%-88px)] flex-col items-center justify-center gap-8 px-6 sm:gap-10">
-        {links.map((link, i) => (
+      <div className="flex flex-col items-center justify-center gap-8 px-6 py-16">
+        {NAV_LINKS.map((link) => (
           <a
             key={link.href}
             href={link.href}
             onClick={() => setMenuOpen(false)}
-            className={
-              isLast(i)
-                ? "group mt-4 flex items-center gap-2 border border-white/30 px-6 py-3 font-inter text-xs uppercase tracking-widest transition hover:border-white/60 hover:bg-white/10"
-                : "font-podium text-4xl uppercase tracking-tight text-white transition hover:text-white/60 sm:text-5xl"
-            }
-            style={{
-              opacity: menuOpen ? 1 : 0,
-              transform: menuOpen ? "translateY(0)" : "translateY(20px)",
-              transition: `opacity 0.6s ease-out ${i * 80 + 100}ms, transform 0.6s ease-out ${
-                i * 80 + 100
-              }ms`,
-            }}
+            className="font-display text-3xl font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400"
           >
             {link.label}
-            {isLast(i) && (
-              <ArrowUpRight className="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            )}
           </a>
         ))}
       </div>
@@ -362,184 +354,183 @@ function MobileMenu({ menuOpen, setMenuOpen }) {
   );
 }
 
-function Hero() {
+function Hero({ cvOpen, setCvOpen }) {
   return (
-    <section id="top" className="relative h-screen w-full overflow-hidden">
-      <video
-        className="absolute inset-0 h-full w-full object-cover"
-        src={VIDEO_URL}
-        autoPlay
-        muted
-        loop
-        playsInline
+    <section id="top" className="relative overflow-hidden px-6 pb-20 pt-16 sm:px-10 sm:pb-28 sm:pt-24 lg:px-16">
+      <div
+        className="pointer-events-none absolute -right-40 -top-40 h-96 w-96 rounded-full bg-emerald-500/10 blur-3xl"
+        aria-hidden="true"
       />
-      <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black" />
-
-      <div className="relative z-10 flex h-full flex-col justify-center px-6 sm:px-10 lg:px-16">
-        <div className="flex items-center gap-2 animate-fade-up mb-6 lg:mb-8">
-          <Crown className="h-4 w-4 text-white/70" />
-          <span className="font-inter text-xs uppercase tracking-[0.3em] text-white/70 sm:text-sm">
-            Software Developer · Open Source Contributor
-          </span>
-        </div>
-
-        <h1 className="font-podium uppercase leading-[0.92] tracking-tight animate-fade-up-delay-1">
-          <span className="block text-[clamp(2.8rem,8vw,7rem)]">Build.</span>
-          <span className="block text-[clamp(2.8rem,8vw,7rem)]">Disrupt.</span>
-          <span className="block text-[clamp(2.8rem,8vw,7rem)]">Conquer.</span>
-        </h1>
-
-        <p className="mt-6 max-w-md font-inter text-sm leading-relaxed text-white/70 animate-fade-up-delay-2 sm:text-base lg:mt-8">
-          I craft software and systems that don't just work —{" "}
-          <span className="font-bold text-white">they lead.</span>
-        </p>
-
-        <div className="mt-8 flex flex-wrap items-center gap-4 animate-fade-up-delay-3 sm:gap-6 lg:mt-10">
-          <a
-            href="#work"
-            className="group flex items-center gap-2 bg-black px-5 py-3 font-inter text-[11px] uppercase tracking-widest transition hover:bg-neutral-900 sm:px-7 sm:py-4 sm:text-xs"
-          >
-            View My Work
-            <ArrowUpRight className="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </a>
-          <div className="hidden items-center gap-3 sm:flex">
-            <Award className="h-8 w-8 text-white/50" />
-            <div className="font-inter text-xs uppercase tracking-wider text-white/60">
-              <p className="font-semibold">Top-Rated</p>
-              <p>Open Source Contributor</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-8 flex flex-wrap gap-6 animate-fade-up-delay-4 sm:mt-10 sm:gap-12 lg:mt-14 lg:gap-16">
-          <Stat value="4+" label="Years of Experience" />
-          <Stat value="50+" label="Customers Supported" />
-          <Stat value="20+" label="Projects Delivered" />
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Stat({ value, label }) {
-  return (
-    <div>
-      <p className="font-inter text-2xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
-        {value}
-      </p>
-      <p className="mt-1 font-inter text-[9px] uppercase tracking-widest text-white/50 sm:text-xs">
-        {label}
-      </p>
-    </div>
-  );
-}
-
-function About() {
-  return (
-    <section id="about" className="border-t border-white/10 px-6 py-24 sm:px-10 sm:py-32 lg:px-16">
-      <div className="mx-auto max-w-6xl">
-        <SectionHeading eyebrow="01 — About" title="The Developer Behind The Code" />
-
-        <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr] lg:gap-20">
-          <Reveal delay={100}>
-            <p className="font-inter text-lg leading-relaxed text-white/80 sm:text-xl">
-              Results-driven Computer Science student with{" "}
-              <span className="font-semibold text-white">4+ years of hands-on experience</span> in
-              software development, open source contribution and technical support — proven across
-              production codebases, distributed teams and real-world systems.
-            </p>
-            <p className="mt-6 font-inter text-base leading-relaxed text-white/60 sm:text-lg">
-              From debugging kernel-level projects and hardening Linux servers to designing
-              responsive interfaces and securing networks, I bring a full-stack curiosity to every
-              challenge. I'm passionate about scalable solutions, the open source community, and
-              clean code that ships.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              {["Arch Linux", "System Administration", "Open Source", "Cybersecurity", "AI / ML"].map(
-                (tag) => (
-                  <span
-                    key={tag}
-                    className="border border-white/20 px-4 py-2 font-inter text-[10px] uppercase tracking-widest text-white/60 transition hover:border-white/50 hover:text-white"
-                  >
-                    {tag}
-                  </span>
-                )
+      <div className="relative mx-auto max-w-5xl">
+        <Reveal>
+          <p className="mb-5 flex items-center gap-2 font-mono text-xs uppercase tracking-[0.3em] text-emerald-400/80">
+            <MapPin className="h-3.5 w-3.5" aria-hidden="true" /> Riga, Latvia · open to remote or on-site
+          </p>
+          <h1 className="font-display text-[clamp(2.2rem,6vw,4rem)] font-semibold leading-[1.05] tracking-tight text-white">
+            I build security tooling — and I can explain the risk to people
+            who don't work in security.
+          </h1>
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/70">
+            Final-year CS student at Riga Technical University who builds security
+            tooling rather than just using it. Four maintained Python projects — a
+            CI/CD security gate, an IaC misconfiguration scanner, a log detection
+            engine with MITRE ATT&CK mapping, and a CIS-aligned Linux hardening
+            auditor. Same principles throughout: offline, credential-free,
+            deterministic, SARIF output, reviewable in a pull request.
+          </p>
+          <div className="mt-9 flex flex-wrap items-center gap-4">
+            <a
+              href="#projects"
+              className="inline-flex items-center gap-2 rounded bg-emerald-400 px-6 py-3 font-mono text-xs uppercase tracking-widest text-black transition hover:bg-emerald-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              View projects <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setCvOpen((v) => !v)}
+                aria-expanded={cvOpen}
+                className="inline-flex items-center gap-2 rounded border border-white/25 px-6 py-3 font-mono text-xs uppercase tracking-widest text-white transition hover:border-emerald-400 hover:text-emerald-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+              >
+                <Download className="h-4 w-4" aria-hidden="true" /> Download CV
+              </button>
+              {cvOpen && (
+                <div className="absolute left-0 top-full z-20 mt-2 w-64 rounded border border-white/15 bg-[#111411] p-2 shadow-xl">
+                  {CV_VARIANTS.map((v) => (
+                    <a
+                      key={v.file}
+                      href={"/cv/" + v.file}
+                      download
+                      className="block rounded px-3 py-2 font-mono text-xs text-white/80 transition hover:bg-white/10 hover:text-emerald-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400"
+                    >
+                      {v.label}
+                    </a>
+                  ))}
+                </div>
               )}
             </div>
-          </Reveal>
-
-          <Reveal delay={250}>
-            <div className="border border-white/15 p-8 sm:p-10">
-              <p className="mb-8 font-inter text-[10px] uppercase tracking-[0.35em] text-white/50">
-                Quick Facts
-              </p>
-              <Fact icon={MapPin} label="Location" value="Doma Square, Riga LV-1050, Latvia" />
-              <Fact icon={Mail} label="Email" value="rudraworking@proton.me" />
-              <Fact icon={Phone} label="Phone" value="+371 27861538" />
-              <Fact icon={GraduationCap} label="Education" value="B.Sc. CS · Riga Technical University" />
-              <Fact icon={Globe} label="Website" value="rudratushir.com" />
-              <div className="mt-8 flex gap-3 border-t border-white/10 pt-8">
-                <SocialLink href="https://github.com/dev-rudran" label="GitHub" icon={Github} />
-                <SocialLink
-                  href="https://www.linkedin.com/in/rudra-tushir/"
-                  label="LinkedIn"
-                  icon={Linkedin}
-                />
-                <SocialLink href="https://rudratushir.com" label="Website" icon={Globe} />
-              </div>
-            </div>
-          </Reveal>
-        </div>
+          </div>
+        </Reveal>
       </div>
     </section>
   );
 }
 
-function Fact({ icon: Icon, label, value }) {
+function FlagshipCard({ project, index }) {
   return (
-    <div className="flex items-start gap-4 border-b border-white/10 py-4 first:pt-0 last:border-b-0">
-      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-white/50" />
-      <div>
-        <p className="font-inter text-[9px] uppercase tracking-[0.25em] text-white/40">{label}</p>
-        <p className="mt-1 font-inter text-sm text-white/85">{value}</p>
-      </div>
-    </div>
+    <Reveal delay={0} className="scroll-mt-24">
+      <article className="grid gap-8 rounded-lg border border-white/10 bg-white/[0.02] p-6 sm:p-10 lg:grid-cols-[1.1fr_1fr]">
+        <div>
+          <p className="font-mono text-xs uppercase tracking-[0.3em] text-emerald-400/80">Flagship 0{index + 1}</p>
+          <h3 className="mt-3 font-display text-2xl font-semibold text-white sm:text-3xl">{project.name}</h3>
+          <p className="mt-2 text-base text-emerald-300/90">{project.pitch}</p>
+          <p className="mt-4 text-sm leading-relaxed text-white/60">{project.desc}</p>
+          <ul className="mt-6 flex flex-wrap gap-3" aria-label={project.name + " stats"}>
+            {project.stats.map((s) => (
+              <li key={s} className="rounded border border-emerald-400/25 px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-emerald-300">
+                {s}
+              </li>
+            ))}
+          </ul>
+          <ul className="mt-4 flex flex-wrap gap-2" aria-label={project.name + " tech"}>
+            {project.tags.map((t) => (
+              <li key={t} className="rounded border border-white/15 px-2.5 py-1 text-xs text-white/50">
+                {t}
+              </li>
+            ))}
+          </ul>
+          <a
+            href={project.href}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-6 inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-white underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+          >
+            <Github className="h-4 w-4" aria-hidden="true" /> View source <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+        </div>
+        <div className="rounded-md border border-white/15 bg-black p-4 sm:p-5">
+          <div className="mb-3 flex items-center gap-2">
+            <span className="h-2.5 w-2.5 rounded-full bg-red-500/60" aria-hidden="true" />
+            <span className="h-2.5 w-2.5 rounded-full bg-yellow-500/60" aria-hidden="true" />
+            <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/60" aria-hidden="true" />
+            <span className="ml-2 font-mono text-[11px] text-white/60">real output, captured from the repo</span>
+          </div>
+          <pre className="overflow-x-auto whitespace-pre font-mono text-[11px] leading-relaxed text-emerald-300/90">{project.output}</pre>
+        </div>
+      </article>
+    </Reveal>
   );
 }
 
-function SocialLink({ href, label, icon: Icon }) {
+function Projects() {
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-      aria-label={label}
-      className="group flex items-center gap-2 border border-white/20 px-5 py-3 font-inter text-[10px] uppercase tracking-widest text-white/70 transition hover:border-white/60 hover:bg-white/10 hover:text-white"
-    >
-      <Icon className="h-4 w-4" />
-      {label}
-      <ArrowUpRight className="h-3 w-3 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-    </a>
-  );
-}
-
-function Skills() {
-  return (
-    <section id="skills" className="border-t border-white/10 px-6 py-24 sm:px-10 sm:py-32 lg:px-16">
+    <section id="projects" className="border-t border-white/10 px-6 py-20 sm:px-10 sm:py-28 lg:px-16">
       <div className="mx-auto max-w-6xl">
-        <SectionHeading eyebrow="02 — Skills" title="What I Bring To The Table" />
+        <SectionHeading eyebrow="Security tooling" title="Projects I maintain" />
+        <div className="flex flex-col gap-8">
+          {FLAGSHIPS.map((p, i) => (
+            <FlagshipCard key={p.name} project={p} index={i} />
+          ))}
+        </div>
 
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {SKILLS.map((skill, i) => (
-            <Reveal key={skill.title} delay={(i % 3) * 120}>
-              <div className="group h-full border border-white/15 p-7 transition hover:border-white/50 hover:bg-white/[0.03]">
-                <skill.icon className="mb-6 h-6 w-6 text-white/50 transition group-hover:text-white" />
-                <h3 className="font-podium text-lg uppercase tracking-tight">{skill.title}</h3>
-                <p className="mt-3 font-inter text-sm leading-relaxed text-white/50">
-                  {skill.items}
-                </p>
+        <h3 className="mt-20 font-display text-xl font-semibold text-white">More projects</h3>
+        <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {SMALL_PROJECTS.map((p) => (
+            <a
+              key={p.name}
+              href={p.href}
+              target="_blank"
+              rel="noreferrer"
+              className="group flex flex-col rounded border border-white/10 p-6 transition hover:border-emerald-400/40 hover:bg-white/[0.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+            >
+              <div className="flex items-center justify-between">
+                <h4 className="font-display text-base font-semibold text-white">{p.name}</h4>
+                <ArrowUpRight className="h-4 w-4 text-white/30 transition group-hover:text-emerald-400" aria-hidden="true" />
               </div>
-            </Reveal>
+              <p className="mt-3 text-sm leading-relaxed text-white/55">{p.desc}</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {p.tags.map((t) => (
+                  <span key={t} className="rounded border border-white/15 px-2 py-0.5 text-[11px] text-white/65">
+                    {t}
+                  </span>
+                ))}
+              </div>
+            </a>
+          ))}
+        </div>
+        <p className="mt-6 text-sm text-white/65">
+          More on GitHub: YT-Music-Lite, Shredder, Version-Manager —{" "}
+          <a href="https://github.com/dev-rudran" target="_blank" rel="noreferrer" className="underline hover:text-emerald-400">
+            full list
+          </a>
+          .
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function Experience() {
+  return (
+    <section id="experience" className="border-t border-white/10 px-6 py-20 sm:px-10 sm:py-28 lg:px-16">
+      <div className="mx-auto max-w-4xl">
+        <SectionHeading eyebrow="Experience" title="Work history" />
+        <div className="space-y-12">
+          {EXPERIENCE.map((job) => (
+            <div key={job.role} className="border-l-2 border-emerald-400/30 pl-6">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="font-display text-lg font-semibold text-white">{job.role}</h3>
+                <span className="font-mono text-xs text-white/60">{job.period}</span>
+              </div>
+              <p className="mt-1 text-sm text-white/50">{job.org}</p>
+              <ul className="mt-3 space-y-1.5">
+                {job.points.map((pt) => (
+                  <li key={pt} className="text-sm leading-relaxed text-white/60">
+                    {pt}
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
         </div>
       </div>
@@ -548,197 +539,74 @@ function Skills() {
 }
 
 function Linux() {
-  const highlights = [
-    {
-      icon: Layers,
-      title: "Arch Linux Daily Driver",
-      items: "pacman · AUR · yay · Rolling Releases · systemd",
-    },
-    {
-      icon: Server,
-      title: "Distros & Servers",
-      items: "RHEL · Ubuntu · Debian · Headless Servers · SSH",
-    },
-    {
-      icon: Terminal,
-      title: "Shell & Automation",
-      items: "Bash Scripting · Cron & Timers · Dotfiles · Neovim",
-    },
-    {
-      icon: ShieldCheck,
-      title: "Security Hardening",
-      items: "SSH Hardening · Firewalls · fail2ban · AppArmor",
-    },
-    {
-      icon: Cpu,
-      title: "Kernel & Low-Level",
-      items: "Boot Process · GRUB · System Tuning · Performance",
-    },
-    {
-      icon: Boxes,
-      title: "Home Lab & Virtualization",
-      items: "QEMU/KVM · Docker · Containers · Log Monitoring",
-    },
-  ];
-
   return (
-    <section
-      id="linux"
-      className="border-t border-white/10 px-6 py-24 sm:px-10 sm:py-32 lg:px-16"
-    >
-      <div className="mx-auto max-w-6xl">
-        <SectionHeading eyebrow="03 — Linux" title="Yes, I Use Arch. Btw." />
-
-        <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
-          <Reveal delay={100}>
-            <p className="font-inter text-lg leading-relaxed text-white/80 sm:text-xl">
-              Linux isn't just a skill on my resume, it's my{" "}
-              <span className="font-semibold text-white">daily driver</span>. I run Arch Linux
-              across my personal machines and servers, and I've spent years taming the command
-              line, building home labs and hardening systems from the ground up.
+    <section id="linux" className="border-t border-white/10 px-6 py-20 sm:px-10 sm:py-28 lg:px-16">
+      <div className="mx-auto max-w-5xl">
+        <SectionHeading eyebrow="Daily driver" title="Yes, I use Arch. Btw." />
+        <div className="grid gap-10 lg:grid-cols-2">
+          <div>
+            <p className="text-base leading-relaxed text-white/70">
+              Linux isn't a line on a CV, it's what I run. Arch across my personal
+              machines, RHEL and Ubuntu on servers — pacman, the AUR, systemd and
+              a bootloader I've broken and fixed enough times to stop being
+              scared of it.
             </p>
-            <p className="mt-6 font-inter text-base leading-relaxed text-white/60 sm:text-lg">
-              From pacman and the AUR to systemd, bootloaders and kernel-level tinkering
-              - I'm equally comfortable keeping a bleeding-edge Arch setup stable and
-              auditing an RHEL server in production. If it runs Linux, I'll make it faster, safer
-              and more automated.
+            <p className="mt-4 text-sm leading-relaxed text-white/50">
+              Equally comfortable keeping a rolling-release box stable and
+              auditing a production RHEL host. If it runs Linux, I'll make it
+              faster, safer, and scriptable.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              {["Arch Linux", "pacman / AUR", "Bash", "systemd", "Hardening"].map((tag) => (
-                <span
-                  key={tag}
-                  className="border border-green-400/30 px-4 py-2 font-inter text-[10px] uppercase tracking-widest text-green-400/80 transition hover:border-green-400 hover:text-green-400"
-                >
-                  {tag}
+            <div className="mt-6 flex flex-wrap gap-2">
+              {["Arch Linux", "pacman / AUR", "systemd", "SSH hardening", "Bash"].map((t) => (
+                <span key={t} className="rounded border border-emerald-400/25 px-3 py-1 font-mono text-[11px] text-emerald-300">
+                  {t}
                 </span>
               ))}
             </div>
-          </Reveal>
-
-          <Reveal delay={250}>
-            <div className="border border-white/20 bg-[#0a0a0a] p-6 sm:p-8">
-              <div className="mb-6 flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-full bg-red-500/70" />
-                <span className="h-2.5 w-2.5 rounded-full bg-yellow-500/70" />
-                <span className="h-2.5 w-2.5 rounded-full bg-green-500/70" />
-                <span className="ml-3 font-inter text-xs text-white/40">rudra@arch — zsh</span>
-              </div>
-              <div className="space-y-3 font-mono text-sm leading-relaxed">
-                <p className="text-white/50">
-                  <span className="text-green-400">➜</span> ~ <span className="text-green-400">uname -a</span>
-                </p>
-                <p className="text-white/85">
-                  Linux arch 6.x-arch1-1-x86_64 GNU/Linux
-                </p>
-                <p className="text-white/50">
-                  <span className="text-green-400">➜</span> ~ <span className="text-green-400">sudo pacman -Syu</span>
-                </p>
-                <p className="text-white/50">:: Synchronizing package databases...</p>
-                <p className="text-green-400">→ 42 packages upgraded · 0 failed</p>
-                <p className="text-white/50">
-                  <span className="text-green-400">➜</span> ~{" "}
-                  <span className="text-green-400">sudo systemctl start portfolio</span>
-                </p>
-                <p className="text-white/85">[OK] Built with love on Arch Linux.</p>
-                <p className="text-white/50">
-                  <span className="text-green-400">➜</span> ~ <span className="text-green-400">whoami</span>
-                </p>
-                <p className="font-semibold text-white">rudra</p>
-              </div>
+          </div>
+          <div
+            className="rounded-md border border-white/15 bg-black p-5"
+            role="img"
+            aria-label="Terminal mockup showing an Arch Linux system update and a whoami command"
+          >
+            <div className="mb-4 flex items-center gap-2">
+              <span className="h-2.5 w-2.5 rounded-full bg-red-500/60" aria-hidden="true" />
+              <span className="h-2.5 w-2.5 rounded-full bg-yellow-500/60" aria-hidden="true" />
+              <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/60" aria-hidden="true" />
+              <span className="ml-2 font-mono text-[11px] text-white/60">rudra@arch — zsh</span>
             </div>
-          </Reveal>
-        </div>
-
-        <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {highlights.map((item, i) => (
-            <Reveal key={item.title} delay={(i % 3) * 120}>
-              <div className="group h-full border border-white/15 p-7 transition hover:border-green-400/60 hover:bg-white/[0.03]">
-                <item.icon className="mb-6 h-6 w-6 text-green-400/80 transition group-hover:text-green-400" />
-                <h3 className="font-podium text-lg uppercase tracking-tight">{item.title}</h3>
-                <p className="mt-3 font-inter text-sm leading-relaxed text-white/50">
-                  {item.items}
-                </p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Experience() {
-  return (
-    <section
-      id="experience"
-      className="border-t border-white/10 px-6 py-24 sm:px-10 sm:py-32 lg:px-16"
-    >
-      <div className="mx-auto max-w-6xl">
-        <SectionHeading eyebrow="04 — Experience" title="Places I've Left A Mark" />
-
-        <div className="relative border-l border-white/15 pl-8 sm:pl-12">
-          {EXPERIENCE.map((job, i) => (
-            <Reveal key={job.role} delay={100} className="relative mb-14 last:mb-0">
-              <span className="absolute -left-[41px] top-2 h-2.5 w-2.5 rounded-full bg-white sm:-left-[57px]" />
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="font-podium text-xl uppercase tracking-tight sm:text-2xl">
-                  {job.role}
-                </h3>
-                <span className="font-inter text-[10px] uppercase tracking-[0.3em] text-white/50 sm:text-xs">
-                  {job.period}
-                </span>
-              </div>
-              <p className="mt-1 font-inter text-sm uppercase tracking-widest text-white/60">
-                {job.org}
+            <div className="space-y-2 font-mono text-[13px] leading-relaxed">
+              <p className="text-white/50">
+                <span className="text-emerald-400">➜</span> ~ <span className="text-emerald-400">uname -a</span>
               </p>
-              <ul className="mt-4 space-y-2">
-                {job.points.map((point) => (
-                  <li
-                    key={point}
-                    className="flex gap-3 font-inter text-sm leading-relaxed text-white/60"
-                  >
-                    <span className="mt-2 h-px w-4 shrink-0 bg-white/40" />
-                    {point}
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
-          ))}
+              <p className="text-white/80">Linux arch 6.x-arch1-1-x86_64 GNU/Linux</p>
+              <p className="text-white/50">
+                <span className="text-emerald-400">➜</span> ~ <span className="text-emerald-400">sudo pacman -Syu</span>
+              </p>
+              <p className="text-emerald-400">→ 42 packages upgraded · 0 failed</p>
+              <p className="text-white/50">
+                <span className="text-emerald-400">➜</span> ~ <span className="text-emerald-400">whoami</span>
+              </p>
+              <p className="font-semibold text-white">rudra</p>
+            </div>
+          </div>
         </div>
       </div>
     </section>
   );
 }
 
-function Projects() {
+function Skills() {
   return (
-    <section id="work" className="border-t border-white/10 px-6 py-24 sm:px-10 sm:py-32 lg:px-16">
-      <div className="mx-auto max-w-6xl">
-        <SectionHeading eyebrow="05 — Work" title="Open Source & Projects" />
-
-        <div className="grid gap-5 sm:grid-cols-2">
-          {PROJECTS.map((project, i) => (
-            <Reveal key={project.name} delay={(i % 2) * 120}>
-              <a
-                href="https://github.com/dev-rudran"
-                target="_blank"
-                rel="noreferrer"
-                className="group flex h-full flex-col border border-white/15 p-8 transition hover:border-white/60 hover:bg-white/[0.03]"
-              >
-                <div className="flex items-center justify-between">
-                  <h3 className="font-podium text-2xl uppercase tracking-tight sm:text-3xl">
-                    {project.name}
-                  </h3>
-                  <ArrowUpRight className="h-5 w-5 text-white/40 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" />
-                </div>
-                <p className="mt-2 font-inter text-[10px] uppercase tracking-[0.3em] text-white/50">
-                  {project.tag}
-                </p>
-                <p className="mt-5 font-inter text-sm leading-relaxed text-white/60">
-                  {project.desc}
-                </p>
-              </a>
-            </Reveal>
+    <section id="skills" className="border-t border-white/10 px-6 py-20 sm:px-10 sm:py-28 lg:px-16">
+      <div className="mx-auto max-w-5xl">
+        <SectionHeading eyebrow="Toolbox" title="Skills" />
+        <div className="grid gap-6 sm:grid-cols-2">
+          {SKILL_GROUPS.map((g) => (
+            <div key={g.title} className="rounded border border-white/10 p-6">
+              <h3 className="font-mono text-xs uppercase tracking-[0.25em] text-emerald-400/80">{g.title}</h3>
+              <p className="mt-3 text-sm leading-relaxed text-white/60">{g.items}</p>
+            </div>
           ))}
         </div>
       </div>
@@ -748,79 +616,50 @@ function Projects() {
 
 function Education() {
   return (
-    <section
-      id="education"
-      className="border-t border-white/10 px-6 py-24 sm:px-10 sm:py-32 lg:px-16"
-    >
-      <div className="mx-auto max-w-6xl">
-        <SectionHeading eyebrow="06 — Education" title="Credentials & Certifications" />
-
-        <div className="grid gap-12 lg:grid-cols-2 lg:gap-20">
-          <div>
-            <p className="mb-8 font-inter text-[10px] uppercase tracking-[0.35em] text-white/50">
-              Education
-            </p>
-            <div className="space-y-6">
-              {EDUCATION.map((edu, i) => (
-                <Reveal key={edu.title} delay={i * 100}>
-                  <div className="border-l-2 border-white/30 pl-6 transition hover:border-white">
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <h3 className="font-podium text-lg uppercase tracking-tight">{edu.title}</h3>
-                      <span className="font-inter text-[10px] uppercase tracking-[0.25em] text-white/50">
-                        {edu.period}
-                      </span>
-                    </div>
-                    <p className="mt-1 font-inter text-sm uppercase tracking-widest text-white/60">
-                      {edu.org}
-                    </p>
-                    {edu.detail && (
-                      <p className="mt-2 font-inter text-sm leading-relaxed text-white/50">
-                        {edu.detail}
-                      </p>
-                    )}
-                  </div>
-                </Reveal>
-              ))}
+    <section id="education" className="border-t border-white/10 px-6 py-20 sm:px-10 sm:py-28 lg:px-16">
+      <div className="mx-auto max-w-5xl">
+        <SectionHeading eyebrow="Background" title="Education & certifications" />
+        <div className="grid gap-10 lg:grid-cols-2">
+          <div className="flex items-start gap-4 rounded border border-white/10 p-6">
+            <GraduationCap className="mt-1 h-5 w-5 shrink-0 text-emerald-400" aria-hidden="true" />
+            <div>
+              <h3 className="font-display text-base font-semibold text-white">BSc Computer Science</h3>
+              <p className="mt-1 text-sm text-white/50">Riga Technical University · 2023 – Feb 2027 (expected)</p>
+              <p className="mt-2 text-sm leading-relaxed text-white/55">
+                Data Structures · Database Management · System Programming · Networking · Cybersecurity Fundamentals · Numerical Methods
+              </p>
             </div>
           </div>
-
-          <div>
-            <p className="mb-8 font-inter text-[10px] uppercase tracking-[0.35em] text-white/50">
-              Certifications & Achievements
-            </p>
-            <div className="space-y-4">
-              {CERTIFICATIONS.map((cert, i) => (
-                <Reveal key={cert} delay={i * 100}>
-                  <div className="flex items-start gap-4 border border-white/15 px-6 py-5 transition hover:border-white/50">
-                    <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-white/50" />
-                    <p className="font-inter text-sm leading-relaxed text-white/70">{cert}</p>
-                  </div>
-                </Reveal>
-              ))}
+          <div className="flex items-start gap-4 rounded border border-white/10 p-6">
+            <ShieldCheck className="mt-1 h-5 w-5 shrink-0 text-emerald-400" aria-hidden="true" />
+            <div>
+              <h3 className="font-display text-base font-semibold text-white">Certifications</h3>
+              <ul className="mt-2 space-y-2 text-sm leading-relaxed text-white/55">
+                <li>
+                  Introduction to Cybersecurity — Cisco Networking Academy ·{" "}
+                  <a
+                    href="https://www.credly.com/badges/406484f8-36b6-4f36-949e-6a7e7a1a3de5"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline hover:text-emerald-400"
+                  >
+                    Credly
+                  </a>
+                </li>
+                <li>
+                  Cisco Networking Academy badge ·{" "}
+                  <a
+                    href="https://www.credly.com/badges/6b1dec4d-32b6-45dc-b960-79184b5eeb72"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline hover:text-emerald-400"
+                  >
+                    Credly
+                  </a>
+                </li>
+                <li>Higher Secondary Certificate, CBSE — Science with Computer Science, 2020–2022</li>
+              </ul>
             </div>
-
-            <Reveal delay={400}>
-              <div className="mt-8 flex items-center gap-5 border border-white/15 p-6">
-                <a
-                  href="https://www.credly.com/go/7w9F5VKBd72I1vQz5Sz2P"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="shrink-0 transition hover:opacity-70"
-                >
-                  <img
-                    src="https://images.credly.com/size/80x80/images/94f4180f-4139-4529-9cd1-c5ae95b12f5f/blob"
-                    alt="McKinsey Forward Certification"
-                    className="h-16 w-16"
-                  />
-                </a>
-                <div>
-                  <p className="font-podium text-base uppercase tracking-tight">McKinsey Forward</p>
-                  <p className="mt-1 font-inter text-xs leading-relaxed text-white/50">
-                    Problem-solving, communication and digital skills — verified on Credly.
-                  </p>
-                </div>
-              </div>
-            </Reveal>
           </div>
         </div>
       </div>
@@ -830,65 +669,27 @@ function Education() {
 
 function Contact() {
   return (
-    <section id="contact" className="border-t border-white/10 px-6 py-24 sm:px-10 sm:py-32 lg:px-16">
-      <div className="mx-auto max-w-6xl">
-        <Reveal>
-          <p className="mb-3 flex items-center gap-2 font-inter text-[10px] uppercase tracking-[0.35em] text-white/50 sm:text-xs">
-            <Sparkles className="h-4 w-4 text-white/70" />
-            07 — Contact
-          </p>
-          <h2 className="font-podium text-[clamp(2.2rem,6vw,5rem)] uppercase leading-[0.92] tracking-tight">
-            Let's Build
-            <br />
-            Something Great.
-          </h2>
-        </Reveal>
-
-        <Reveal delay={200}>
-          <p className="mt-8 max-w-lg font-inter text-base leading-relaxed text-white/60 sm:text-lg">
-            Open to internships, freelance work, open source collaborations and interesting
-            conversations. My inbox is always open.
-          </p>
-        </Reveal>
-
-        <Reveal delay={350}>
-          <div className="mt-12 flex flex-wrap gap-4 sm:gap-6">
-            <a
-              href="mailto:rudraworking@proton.me"
-              className="group flex items-center gap-3 border border-white/30 px-8 py-4 font-inter text-xs uppercase tracking-widest transition hover:border-white hover:bg-white hover:text-black"
-            >
-              <Mail className="h-4 w-4" />
-              Send An Email
-            </a>
-            <a
-              href="https://github.com/dev-rudran"
-              target="_blank"
-              rel="noreferrer"
-              className="group flex items-center gap-3 border border-white/30 px-8 py-4 font-inter text-xs uppercase tracking-widest transition hover:border-white hover:bg-white hover:text-black"
-            >
-              <Github className="h-4 w-4" />
-              GitHub
-            </a>
-            <a
-              href="https://www.linkedin.com/in/rudra-tushir/"
-              target="_blank"
-              rel="noreferrer"
-              className="group flex items-center gap-3 border border-white/30 px-8 py-4 font-inter text-xs uppercase tracking-widest transition hover:border-white hover:bg-white hover:text-black"
-            >
-              <Linkedin className="h-4 w-4" />
-              LinkedIn
-            </a>
-          </div>
-        </Reveal>
-
-        <Reveal delay={450}>
-          <div className="mt-16 grid gap-6 border-t border-white/10 pt-10 sm:grid-cols-2 lg:grid-cols-4">
-            <ContactItem icon={Mail} label="Email" value="rudraworking@proton.me" href="mailto:rudraworking@proton.me" />
-            <ContactItem icon={Phone} label="Phone" value="+371 27861538" href="tel:+37127861538" />
-            <ContactItem icon={Github} label="GitHub" value="@dev-rudran" href="https://github.com/dev-rudran" />
-            <ContactItem icon={Globe} label="Website" value="rudratushir.com" href="https://rudratushir.com" />
-          </div>
-        </Reveal>
+    <section id="contact" className="border-t border-white/10 px-6 py-20 sm:px-10 sm:py-28 lg:px-16">
+      <div className="mx-auto max-w-4xl">
+        <SectionHeading eyebrow="Get in touch" title="Let's talk" />
+        <p className="max-w-xl text-base leading-relaxed text-white/60">
+          Open to security / DevSecOps / SOC roles, IT support and sysadmin
+          work, and backend or automation roles. Also happy to talk about
+          tech sales, customer success or SDR work — the technical and
+          people-facing combination is the point.
+        </p>
+        <div className="mt-10 grid gap-5 sm:grid-cols-3">
+          <ContactItem icon={Mail} label="Email" value="rudraworking@proton.me" href="mailto:rudraworking@proton.me" />
+          <ContactItem icon={Linkedin} label="LinkedIn" value="rudra-tushir" href="https://www.linkedin.com/in/rudra-tushir/" />
+          <ContactItem icon={Github} label="GitHub" value="dev-rudran" href="https://github.com/dev-rudran" />
+        </div>
+        <a
+          href="/cv/security.pdf"
+          download
+          className="mt-10 inline-flex items-center gap-2 rounded bg-emerald-400 px-6 py-3 font-mono text-xs uppercase tracking-widest text-black transition hover:bg-emerald-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
+          <FileCode2 className="h-4 w-4" aria-hidden="true" /> Download CV (PDF)
+        </a>
       </div>
     </section>
   );
@@ -900,16 +701,12 @@ function ContactItem({ icon: Icon, label, value, href }) {
       href={href}
       target={href.startsWith("http") ? "_blank" : undefined}
       rel="noreferrer"
-      className="group flex items-center gap-4 transition hover:opacity-70"
+      className="flex items-center gap-3 rounded border border-white/10 p-4 transition hover:border-emerald-400/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
     >
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center border border-white/20 transition group-hover:border-white">
-        <Icon className="h-4 w-4 text-white/70" />
-      </span>
+      <Icon className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
       <span>
-        <span className="block font-inter text-[9px] uppercase tracking-[0.3em] text-white/40">
-          {label}
-        </span>
-        <span className="block font-inter text-sm text-white/85">{value}</span>
+        <span className="block font-mono text-[10px] uppercase tracking-widest text-white/60">{label}</span>
+        <span className="block text-sm text-white/85">{value}</span>
       </span>
     </a>
   );
@@ -917,20 +714,11 @@ function ContactItem({ icon: Icon, label, value, href }) {
 
 function Footer() {
   return (
-    <footer className="border-t border-white/10 px-6 py-10 sm:px-10 lg:px-16">
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 sm:flex-row">
-        <p className="font-inter text-xs uppercase tracking-widest text-white/40">
-          © 2026 Rudra Tushir — All Rights Reserved
-        </p>
-        <p className="font-inter text-xs uppercase tracking-widest text-white/40">
-          Built With React + Tailwind CSS
-        </p>
-        <a
-          href="#top"
-          className="group flex items-center gap-2 font-inter text-xs uppercase tracking-widest text-white/60 transition hover:text-white"
-        >
-          Back To Top
-          <ArrowUpRight className="h-4 w-4 rotate-45 transition group-hover:-translate-y-0.5" />
+    <footer className="border-t border-white/10 px-6 py-8 sm:px-10 lg:px-16">
+      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 font-mono text-xs text-white/60 sm:flex-row">
+        <p>© 2026 Rudra Tushir</p>
+        <a href="#top" className="hover:text-emerald-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">
+          Back to top
         </a>
       </div>
     </footer>

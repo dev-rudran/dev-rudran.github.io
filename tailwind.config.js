@@ -4,8 +4,9 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        podium: ['"FSP DEMO - PODIUM Sharp 4.11"', "sans-serif"],
-        inter: ["Inter", "sans-serif"],
+        display: ["\"Space Grotesk\"", "sans-serif"],
+        sans: ["Inter", "sans-serif"],
+        mono: ["\"JetBrains Mono\"", "ui-monospace", "monospace"],
       },
     },
   },
