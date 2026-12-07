@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, lazy, Suspense } from "react";
 import {
   ArrowUpRight,
   Github,
@@ -11,6 +11,8 @@ import {
   ShieldCheck,
   FileCode2,
 } from "lucide-react";
+
+const Scene3DInner = lazy(() => import("./Scene3DInner.jsx"));
 
 const NAV_LINKS = [
   { label: "Projects", href: "#projects" },
@@ -204,6 +206,247 @@ const CV_VARIANTS = [
   { label: "Sales / Customer Success", file: "sales.pdf" },
 ];
 
+function useReducedMotion() {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReduced(mq.matches);
+    const handler = (e) => setReduced(e.matches);
+    mq.addEventListener("change", handler);
+    return () => mq.removeEventListener("change", handler);
+  }, []);
+  return reduced;
+}
+
+function BackgroundFX() {
+  return (
+    <div aria-hidden="true">
+      <div className="bg-grid" />
+      <div className="bg-scanline" />
+    </div>
+  );
+}
+
+function Scene3D() {
+  const [mountable, setMountable] = useState(false);
+
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isDesktop = window.matchMedia("(min-width: 1024px)").matches;
+    if (!reduced && isDesktop) setMountable(true);
+  }, []);
+
+  if (!mountable) return null;
+
+  return (
+    <div
+      className="pointer-events-none absolute right-0 top-10 hidden h-[340px] w-[340px] lg:block"
+      aria-hidden="true"
+    >
+      <Suspense fallback={null}>
+        <Scene3DInner />
+      </Suspense>
+    </div>
+  );
+}
+
+function ScrollScrubbedScan() {
+  const canvasRef = useRef(null);
+  const wrapRef = useRef(null);
+  const reduced = useReducedMotion();
+
+  useEffect(() => {
+    if (reduced) return;
+    const canvas = canvasRef.current;
+    const wrap = wrapRef.current;
+    if (!canvas || !wrap) return;
+    const ctx = canvas.getContext("2d");
+    let raf = null;
+
+    const resize = () => {
+      canvas.width = canvas.clientWidth * window.devicePixelRatio;
+      canvas.height = canvas.clientHeight * window.devicePixelRatio;
+    };
+    resize();
+
+    const lines = [
+      "$ pipelineguard scan --target .",
+      "$ cloudrift check infra/",
+      "$ argus-detect run --since 24h",
+      "$ aegis audit --min-score 80",
+      "report: all clear — 0 critical findings",
+    ];
+
+    const draw = () => {
+      const rect = wrap.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const progress = Math.min(Math.max((vh - rect.top) / (rect.height + vh), 0), 1);
+      const dpr = window.devicePixelRatio;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+
+      ctx.fillStyle = "#05060580";
+      ctx.fillRect(0, 0, w, h);
+
+      const revealCount = Math.floor(progress * lines.length);
+      ctx.font = "13px 'JetBrains Mono', monospace";
+      lines.slice(0, revealCount + 1).forEach((l, i) => {
+        const isCurrent = i === revealCount;
+        const charCount = isCurrent
+          ? Math.floor((progress * lines.length - revealCount) * l.length)
+          : l.length;
+        ctx.fillStyle = i < revealCount ? "rgba(52,211,153,0.55)" : "rgba(52,211,153,0.9)";
+        ctx.fillText(l.slice(0, charCount), 20, 24 + i * 22);
+      });
+
+      const barW = w - 40;
+      ctx.strokeStyle = "rgba(255,255,255,0.15)";
+      ctx.strokeRect(20, h - 30, barW, 6);
+      ctx.fillStyle = "#34d399";
+      ctx.fillRect(20, h - 30, barW * progress, 6);
+      ctx.restore();
+      raf = requestAnimationFrame(draw);
+    };
+
+    raf = requestAnimationFrame(draw);
+    window.addEventListener("resize", resize);
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener("resize", resize);
+    };
+  }, [reduced]);
+
+  if (reduced) return null;
+
+  return (
+    <div ref={wrapRef} className="relative mx-auto mt-16 h-[26vh] max-w-5xl" aria-hidden="true">
+      <div className="sticky top-24 h-48 overflow-hidden rounded-md border border-white/10">
+        <canvas ref={canvasRef} className="h-full w-full" />
+      </div>
+    </div>
+  );
+}
+
+function CountUp({ to, duration = 1400, suffix = "" }) {
+  const ref = useRef(null);
+  const [value, setValue] = useState(0);
+  const reduced = useReducedMotion();
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (reduced) {
+      setValue(to);
+      return;
+    }
+    let started = false;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !started) {
+          started = true;
+          const start = performance.now();
+          const tick = (now) => {
+            const progress = Math.min((now - start) / duration, 1);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            setValue(Math.round(to * eased));
+            if (progress < 1) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.3 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [to, duration, reduced]);
+
+  return (
+    <span ref={ref} className="tabular-nums">
+      {value.toLocaleString()}
+      {suffix}
+    </span>
+  );
+}
+
+const STATS_STRIP = [
+  { value: 4, suffix: "", label: "Maintained tools" },
+  { value: 36, suffix: "k+", label: "Lines of Python" },
+  { value: 1170, suffix: "", label: "Tests passing" },
+  { value: 134, suffix: "", label: "Detection & policy rules" },
+];
+
+function StatsStrip() {
+  return (
+    <Reveal>
+      <div className="relative mt-16 grid grid-cols-2 gap-6 border-t border-white/10 pt-10 sm:grid-cols-4">
+        {STATS_STRIP.map((s) => (
+          <div key={s.label}>
+            <p className="font-display text-4xl font-bold tracking-tight text-white sm:text-5xl">
+              <CountUp to={s.value} suffix={s.suffix} />
+            </p>
+            <p className="mt-1 font-mono text-[11px] uppercase tracking-widest text-white/50">{s.label}</p>
+          </div>
+        ))}
+      </div>
+    </Reveal>
+  );
+}
+
+function BootSequence({ onDone }) {
+  const lines = [
+    "$ pipelineguard scan --target ~/portfolio",
+    "secrets: 0 found  |  deps: clean  |  ci: hardened",
+    "$ whoami",
+    "rudra — security tooling, not slop",
+  ];
+  const [text, setText] = useState("");
+  const [lineIdx, setLineIdx] = useState(0);
+  const reduced = useReducedMotion();
+
+  useEffect(() => {
+    if (reduced) {
+      onDone();
+      return;
+    }
+    if (lineIdx >= lines.length) {
+      const t = setTimeout(onDone, 220);
+      return () => clearTimeout(t);
+    }
+    const full = lines[lineIdx];
+    let i = text.length;
+    if (i >= full.length) {
+      const t = setTimeout(() => {
+        setLineIdx((v) => v + 1);
+        setText("");
+      }, 160);
+      return () => clearTimeout(t);
+    }
+    const t = setTimeout(() => setText(full.slice(0, i + 1)), 14);
+    return () => clearTimeout(t);
+  }, [text, lineIdx]);
+
+  return (
+    <div
+      className="mb-5 h-20 rounded-md border border-white/10 bg-black/60 p-3 font-mono text-[12px] leading-relaxed text-emerald-300/90 sm:h-16"
+      aria-hidden="true"
+    >
+      {lines.slice(0, lineIdx).map((l) => (
+        <p key={l} className="truncate text-emerald-300/60">
+          {l}
+        </p>
+      ))}
+      <p className="truncate">
+        {text}
+        <span className="caret-blink">▌</span>
+      </p>
+    </div>
+  );
+}
+
 function Reveal({ children, className = "", delay = 0 }) {
   const ref = useRef(null);
   const [visible, setVisible] = useState(false);
@@ -260,7 +503,8 @@ function App() {
   const [cvOpen, setCvOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#0a0c0a] text-white">
+    <div className="relative min-h-screen bg-[#0a0c0a] text-white">
+      <BackgroundFX />
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[100] focus:rounded focus:bg-emerald-400 focus:px-4 focus:py-2 focus:text-black"
@@ -355,19 +599,31 @@ function MobileMenu({ menuOpen, setMenuOpen }) {
 }
 
 function Hero({ cvOpen, setCvOpen }) {
+  const [bootDone, setBootDone] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return window.sessionStorage.getItem("bootSeen") === "1";
+  });
+
+  const handleBootDone = () => {
+    window.sessionStorage.setItem("bootSeen", "1");
+    setBootDone(true);
+  };
+
   return (
     <section id="top" className="relative overflow-hidden px-6 pb-20 pt-16 sm:px-10 sm:pb-28 sm:pt-24 lg:px-16">
       <div
         className="pointer-events-none absolute -right-40 -top-40 h-96 w-96 rounded-full bg-emerald-500/10 blur-3xl"
         aria-hidden="true"
       />
+      <Scene3D />
       <div className="relative mx-auto max-w-5xl">
+        {!bootDone && <BootSequence onDone={handleBootDone} />}
         <Reveal>
           <p className="mb-5 flex items-center gap-2 font-mono text-xs uppercase tracking-[0.3em] text-emerald-400/80">
             <MapPin className="h-3.5 w-3.5" aria-hidden="true" /> Riga, Latvia · open to remote or on-site
           </p>
           <h1 className="font-display text-[clamp(2.2rem,6vw,4rem)] font-semibold leading-[1.05] tracking-tight text-white">
-            I build security tooling — and I can explain the risk to people
+            I build <GlitchWord text="security tooling" /> — and I can explain the risk to people
             who don't work in security.
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/70">
@@ -411,15 +667,59 @@ function Hero({ cvOpen, setCvOpen }) {
             </div>
           </div>
         </Reveal>
+        <StatsStrip />
       </div>
+      <ScrollScrubbedScan />
     </section>
   );
 }
 
+function GlitchWord({ text }) {
+  const [glitching, setGlitching] = useState(false);
+  const reduced = useReducedMotion();
+
+  useEffect(() => {
+    if (reduced) return;
+    const t = setTimeout(() => setGlitching(true), 1600);
+    const t2 = setTimeout(() => setGlitching(false), 1960);
+    return () => {
+      clearTimeout(t);
+      clearTimeout(t2);
+    };
+  }, [reduced]);
+
+  return (
+    <span className={"glitch-word" + (glitching ? " glitching" : "")} data-text={text}>
+      {text}
+    </span>
+  );
+}
+
 function FlagshipCard({ project, index }) {
+  const cardRef = useRef(null);
+
+  const handleMove = (e) => {
+    const el = cardRef.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const rect = el.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    el.style.transform = `perspective(900px) rotateX(${(-py * 3).toFixed(2)}deg) rotateY(${(px * 3).toFixed(2)}deg)`;
+  };
+
+  const handleLeave = () => {
+    const el = cardRef.current;
+    if (el) el.style.transform = "";
+  };
+
   return (
     <Reveal delay={0} className="scroll-mt-24">
-      <article className="grid gap-8 rounded-lg border border-white/10 bg-white/[0.02] p-6 sm:p-10 lg:grid-cols-[1.1fr_1fr]">
+      <article
+        ref={cardRef}
+        onMouseMove={handleMove}
+        onMouseLeave={handleLeave}
+        className="card-tilt grid gap-8 rounded-lg border border-white/10 bg-white/[0.02] p-6 sm:p-10 lg:grid-cols-[1.1fr_1fr]"
+      >
         <div>
           <p className="font-mono text-xs uppercase tracking-[0.3em] text-emerald-400/80">Flagship 0{index + 1}</p>
           <h3 className="mt-3 font-display text-2xl font-semibold text-white sm:text-3xl">{project.name}</h3>
@@ -455,7 +755,19 @@ function FlagshipCard({ project, index }) {
             <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/60" aria-hidden="true" />
             <span className="ml-2 font-mono text-[11px] text-white/60">real output, captured from the repo</span>
           </div>
-          <pre className="overflow-x-auto whitespace-pre font-mono text-[11px] leading-relaxed text-emerald-300/90">{project.output}</pre>
+          <pre className="overflow-x-auto whitespace-pre font-mono text-[11px] leading-relaxed text-emerald-300/90">
+            {project.output.split("\n").map((line, i) => {
+              let cls = "text-emerald-300/90";
+              if (line.includes("CRITICAL")) cls = "text-red-400";
+              else if (line.includes("HIGH")) cls = "text-amber-400";
+              return (
+                <span key={i} className={cls}>
+                  {line}
+                  {"\n"}
+                </span>
+              );
+            })}
+          </pre>
         </div>
       </article>
     </Reveal>
@@ -564,35 +876,85 @@ function Linux() {
               ))}
             </div>
           </div>
-          <div
-            className="rounded-md border border-white/15 bg-black p-5"
-            role="img"
-            aria-label="Terminal mockup showing an Arch Linux system update and a whoami command"
-          >
-            <div className="mb-4 flex items-center gap-2">
-              <span className="h-2.5 w-2.5 rounded-full bg-red-500/60" aria-hidden="true" />
-              <span className="h-2.5 w-2.5 rounded-full bg-yellow-500/60" aria-hidden="true" />
-              <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/60" aria-hidden="true" />
-              <span className="ml-2 font-mono text-[11px] text-white/60">rudra@arch — zsh</span>
-            </div>
-            <div className="space-y-2 font-mono text-[13px] leading-relaxed">
-              <p className="text-white/50">
-                <span className="text-emerald-400">➜</span> ~ <span className="text-emerald-400">uname -a</span>
-              </p>
-              <p className="text-white/80">Linux arch 6.x-arch1-1-x86_64 GNU/Linux</p>
-              <p className="text-white/50">
-                <span className="text-emerald-400">➜</span> ~ <span className="text-emerald-400">sudo pacman -Syu</span>
-              </p>
-              <p className="text-emerald-400">→ 42 packages upgraded · 0 failed</p>
-              <p className="text-white/50">
-                <span className="text-emerald-400">➜</span> ~ <span className="text-emerald-400">whoami</span>
-              </p>
-              <p className="font-semibold text-white">rudra</p>
-            </div>
-          </div>
+          <ArchTerminal />
         </div>
       </div>
     </section>
+  );
+}
+
+function ArchTerminal() {
+  const commands = [
+    { cmd: "uname -a", out: "Linux arch 6.x-arch1-1-x86_64 GNU/Linux", outClass: "text-white/80" },
+    { cmd: "sudo pacman -Syu", out: "→ 42 packages upgraded · 0 failed", outClass: "text-emerald-400" },
+    { cmd: "whoami", out: "rudra", outClass: "font-semibold text-white" },
+  ];
+  const wrapRef = useRef(null);
+  const [started, setStarted] = useState(false);
+  const [revealed, setRevealed] = useState(0);
+  const reduced = useReducedMotion();
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    if (reduced) {
+      setStarted(true);
+      setRevealed(commands.length);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setStarted(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.4 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [reduced]);
+
+  useEffect(() => {
+    if (!started || reduced || revealed >= commands.length) return;
+    const t = setTimeout(() => setRevealed((v) => v + 1), 550);
+    return () => clearTimeout(t);
+  }, [started, revealed, reduced]);
+
+  return (
+    <div
+      ref={wrapRef}
+      className="rounded-md border border-white/15 bg-black p-5"
+      role="img"
+      aria-label="Terminal mockup showing an Arch Linux system update and a whoami command"
+    >
+      <div className="mb-4 flex items-center gap-2">
+        <span className="h-2.5 w-2.5 rounded-full bg-red-500/60" aria-hidden="true" />
+        <span className="h-2.5 w-2.5 rounded-full bg-yellow-500/60" aria-hidden="true" />
+        <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/60" aria-hidden="true" />
+        <span className="ml-2 font-mono text-[11px] text-white/60">rudra@arch — zsh</span>
+      </div>
+      <div className="space-y-2 font-mono text-[13px] leading-relaxed">
+        {commands.slice(0, Math.max(revealed, reduced ? commands.length : 0)).map((c, i) => (
+          <div key={c.cmd}>
+            <p className="text-white/50">
+              <span className="text-emerald-400">➜</span> ~ <span className="text-emerald-400">{c.cmd}</span>
+            </p>
+            <p className={c.outClass}>{c.out}</p>
+          </div>
+        ))}
+        {started && revealed < commands.length && !reduced && (
+          <p className="text-white/50">
+            <span className="text-emerald-400">➜</span> ~ <span className="caret-blink text-emerald-400">▌</span>
+          </p>
+        )}
+        {(started === false || (revealed >= commands.length && !reduced)) && (
+          <p className="text-white/50">
+            <span className="text-emerald-400">➜</span> ~ <span className="caret-blink">▌</span>
+          </p>
+        )}
+      </div>
+    </div>
   );
 }
 

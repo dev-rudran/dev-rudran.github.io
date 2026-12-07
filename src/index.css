@@ -15,11 +15,106 @@ body {
   color: #000;
 }
 
+/* --- animated bg grid + scanline (GPU-cheap, CSS-only) --- */
+.bg-grid {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(52, 211, 153, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(52, 211, 153, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 85%);
+}
+
+.bg-scanline {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(52, 211, 153, 0.05) 50%,
+    transparent 100%
+  );
+  height: 220px;
+  width: 100%;
+  animation: scan-sweep 9s linear infinite;
+  opacity: 0.7;
+}
+
+@keyframes scan-sweep {
+  0% { transform: translateY(-220px); }
+  100% { transform: translateY(100vh); }
+}
+
+@keyframes blink-caret {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.caret-blink {
+  animation: blink-caret 1s steps(1) infinite;
+}
+
+@keyframes glitch-text {
+  0%, 100% { clip-path: inset(0 0 0 0); transform: translate(0, 0); }
+  20% { clip-path: inset(10% 0 60% 0); transform: translate(-1px, 0); }
+  40% { clip-path: inset(70% 0 5% 0); transform: translate(1px, 0); }
+  60% { clip-path: inset(30% 0 40% 0); transform: translate(-1px, 0); }
+  80% { clip-path: inset(50% 0 20% 0); transform: translate(1px, 0); }
+}
+
+.glitch-word {
+  position: relative;
+  display: inline-block;
+}
+
+.glitch-word::before,
+.glitch-word::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  background: inherit;
+}
+
+.glitch-word.glitching::before {
+  color: #fb7185;
+  animation: glitch-text 0.35s steps(2) 1;
+  mix-blend-mode: screen;
+}
+
+.glitch-word.glitching::after {
+  color: #34d399;
+  animation: glitch-text 0.35s steps(2) 1 reverse;
+  mix-blend-mode: screen;
+}
+
+.card-tilt {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.card-tilt:hover,
+.card-tilt:focus-within {
+  box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.35), 0 20px 60px -20px rgba(52, 211, 153, 0.25);
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
+  }
+  .bg-scanline,
+  .caret-blink {
+    display: none !important;
+  }
+  .card-tilt:hover {
+    transform: none !important;
   }
 }
