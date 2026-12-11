@@ -26,8 +26,8 @@ const FLAGSHIPS = [
   {
     name: "pipelineguard",
     pitch: "CI/CD security gate — one command, pass/fail exit codes.",
-    desc: "Scans staged changes and git history for secrets (20 rules + entropy, redacted output), audits dependencies against OSV with a license denylist and a CycloneDX 1.5 SBOM, and runs 19 checks on Dockerfiles, GitHub Actions workflows and repo hygiene (unpinned actions, write-all permissions, pull_request_target, script injection, committed .env files). A policy file turns findings into a CI exit code with severity thresholds, budgets and expiring allowances.",
-    stats: ["350 tests", "10,273 lines", "20 secret rules", "SARIF 2.1.0"],
+    desc: "Scans staged changes and git history for secrets (21 rules + entropy, redacted output), audits dependencies against OSV with a license denylist and a CycloneDX 1.5 SBOM, and runs 19 checks on Dockerfiles, GitHub Actions workflows and repo hygiene (unpinned actions, write-all permissions, pull_request_target, script injection, committed .env files). A policy file turns findings into a CI exit code with severity thresholds, budgets and expiring allowances.",
+    stats: ["352 tests", "10,273 lines", "21 secret rules", "SARIF 2.1.0"],
     tags: ["Python", "OSV", "CycloneDX", "GitHub Actions", "pre-commit"],
     href: "https://github.com/dev-rudran/pipelineguard",
     output: `pipelineguard 0.1.0  target: examples/vulnerable-repo
@@ -49,8 +49,8 @@ secrets  (11 finding(s), 0.03s)
   {
     name: "cloudrift",
     pitch: "Policy-as-code scanner for Terraform plans and Kubernetes YAML.",
-    desc: "52 declarative policies (34 AWS, 18 Kubernetes) covering storage, network, IAM, database, compute, messaging and logging, plus workloads, RBAC, secrets and network policy on the Kubernetes side. Fully offline — no cloud API calls, no credentials, no terraform or kubectl binary needed. Understands TF modules, replacements and cross-resource references; handles multi-document K8s YAML with source line numbers, through a small validated expression language (no eval).",
-    stats: ["404 tests", "7,714 lines", "52 policies", "Py 3.10–3.13 CI"],
+    desc: "53 declarative policies (35 AWS, 18 Kubernetes) covering storage, network, IAM, database, compute, messaging and logging, plus workloads, RBAC, secrets and network policy on the Kubernetes side. Fully offline — no cloud API calls, no credentials, no terraform or kubectl binary needed. Understands TF modules, replacements and cross-resource references; handles multi-document K8s YAML with source line numbers, through a small validated expression language (no eval).",
+    stats: ["406 tests", "7,714 lines", "53 policies", "Py 3.10–3.13 CI"],
     tags: ["Python", "Terraform", "Kubernetes", "SARIF"],
     href: "https://github.com/dev-rudran/cloudrift",
     output: `cloudrift 0.1.0
@@ -73,8 +73,8 @@ CRITICAL (8)
   {
     name: "argus-detect",
     pitch: "Streaming Linux log detection engine, mapped to MITRE ATT&CK.",
-    desc: "39 bundled rules covering 55 ATT&CK technique IDs — SSH brute force and password spraying, login-after-failures, cron/systemd persistence, log and audit tampering, reverse shells, credential file access. Reads OpenSSH auth logs, RFC 3164/5424 syslog, JSON-lines and auditd with auto-detected format; malformed lines are counted, not fatal. Detection logic lives in versioned YAML behind a small rule language with sliding-window thresholds, distinct-value counts and two-stage sequences. One runtime dependency, no network, no database, no agent.",
-    stats: ["305 tests", "8,542 lines", "39 rules", "55 ATT&CK IDs"],
+    desc: "40 bundled rules covering 57 ATT&CK technique IDs — SSH brute force and password spraying, login-after-failures, cron/systemd persistence, log and audit tampering, reverse shells, credential file access. Reads OpenSSH auth logs, RFC 3164/5424 syslog, JSON-lines and auditd with auto-detected format; malformed lines are counted, not fatal. Detection logic lives in versioned YAML behind a small rule language with sliding-window thresholds, distinct-value counts and two-stage sequences. One runtime dependency, no network, no database, no agent.",
+    stats: ["314 tests", "8,542 lines", "40 rules", "57 ATT&CK IDs"],
     tags: ["Python", "YAML rules", "MITRE ATT&CK", "SARIF"],
     href: "https://github.com/dev-rudran/argus-detect",
     output: `argus 0.1.0  detection report
@@ -95,8 +95,8 @@ CRITICAL  ARGUS-0018  Shadow password file accessed
   {
     name: "aegis-audit",
     pitch: "CIS-aligned Linux hardening auditor with weighted scoring.",
-    desc: "84 rules across SSH, kernel params, filesystem permissions, accounts/passwords, logging/auditd, firewall, packages, services and crypto, each tied to a CIS reference. Scoring is weighted by severity rather than a raw pass rate, with per-category A–F grades and gates on minimum score or severity. Exceptions expire so accepted risk can't go stale silently, and baselines plus a diff command catch regressions. Remediation is dry-run by default with structured fixes only — no shell — and atomic file replacement with backups. Can audit a mounted image or container filesystem via --root with symlink-escape protection.",
-    stats: ["158 tests", "9,804 lines", "84 rules", "A–F grading"],
+    desc: "85 rules across SSH, kernel params, filesystem permissions, accounts/passwords, logging/auditd, firewall, packages, services and crypto, each tied to a CIS reference. Scoring is weighted by severity rather than a raw pass rate, with per-category A–F grades and gates on minimum score or severity. Exceptions expire so accepted risk can't go stale silently, and baselines plus a diff command catch regressions. Remediation is dry-run by default with structured fixes only — no shell — and atomic file replacement with backups. Can audit a mounted image or container filesystem via --root with symlink-escape protection.",
+    stats: ["159 tests", "9,804 lines", "85 rules", "A–F grading"],
     tags: ["Python", "CIS Benchmarks", "SARIF", "Remediation"],
     href: "https://github.com/dev-rudran/aegis-audit",
     output: `$ aegis --help
@@ -116,8 +116,8 @@ time-bound exceptions, safe remediation, and CI-ready reports.
   {
     name: "httpwarden",
     pitch: "Passive HTTP security header and TLS auditor.",
-    desc: "Audits a site's response headers against the OWASP Secure Headers Project: CSP quality (unsafe-inline, unsafe-eval, wildcard sources), HSTS max-age and includeSubDomains, clickjacking protection via X-Frame-Options or frame-ancestors, Referrer-Policy (evaluated the way browsers do, last known token wins), Permissions-Policy, version disclosure and per-cookie Secure/HttpOnly/SameSite flags. Also checks the negotiated TLS version and certificate expiry. Strictly passive: only normal GET/HEAD requests, no payloads, so it is safe to run against sites you don't own. Weighted score with an A–F grade, cited references on every finding, console/JSON/SARIF output.",
-    stats: ["125 tests", "963 lines", "9 checks", "SARIF 2.1.0"],
+    desc: "Audits a site's response headers against the OWASP Secure Headers Project: CSP quality (unsafe-inline, unsafe-eval, wildcard sources), HSTS max-age and includeSubDomains, clickjacking protection via X-Frame-Options or frame-ancestors, Referrer-Policy (evaluated the way browsers do, last known token wins), Cross-Origin-Opener-Policy, Permissions-Policy, version disclosure and per-cookie Secure/HttpOnly/SameSite flags. Also checks the negotiated TLS version and certificate expiry. Strictly passive: only normal GET/HEAD requests, no payloads, so it is safe to run against sites you don't own. Weighted score with an A–F grade, cited references on every finding, console/JSON/SARIF output.",
+    stats: ["131 tests", "963 lines", "11 checks", "SARIF 2.1.0"],
     tags: ["Python", "OWASP", "TLS", "SARIF"],
     href: "https://github.com/dev-rudran/httpwarden",
     output: `$ httpwarden scan https://example.com
@@ -398,8 +398,8 @@ function CountUp({ to, duration = 1400, suffix = "" }) {
 const STATS_STRIP = [
   { value: 5, suffix: "", label: "Maintained tools" },
   { value: 36, suffix: "k+", label: "Lines of Python" },
-  { value: 1342, suffix: "", label: "Tests passing" },
-  { value: 204, suffix: "", label: "Detection & policy rules" },
+  { value: 1362, suffix: "", label: "Tests passing" },
+  { value: 210, suffix: "", label: "Detection & policy rules" },
 ];
 
 function StatsStrip() {
