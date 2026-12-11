@@ -113,6 +113,29 @@ time-bound exceptions, safe remediation, and CI-ready reports.
   explain   explain what a rule checks and how to fix it
   diff      compare two JSON audit reports`,
   },
+  {
+    name: "httpwarden",
+    pitch: "Passive HTTP security header and TLS auditor.",
+    desc: "Audits a site's response headers against the OWASP Secure Headers Project: CSP quality (unsafe-inline, unsafe-eval, wildcard sources), HSTS max-age and includeSubDomains, clickjacking protection via X-Frame-Options or frame-ancestors, Referrer-Policy (evaluated the way browsers do, last known token wins), Permissions-Policy, version disclosure and per-cookie Secure/HttpOnly/SameSite flags. Also checks the negotiated TLS version and certificate expiry. Strictly passive: only normal GET/HEAD requests, no payloads, so it is safe to run against sites you don't own. Weighted score with an A–F grade, cited references on every finding, console/JSON/SARIF output.",
+    stats: ["125 tests", "963 lines", "9 checks", "SARIF 2.1.0"],
+    tags: ["Python", "OWASP", "TLS", "SARIF"],
+    href: "https://github.com/dev-rudran/httpwarden",
+    output: `$ httpwarden scan https://example.com
+Target: https://example.com
+  Status: 200
+  Score: 53.0/100  Grade: F
+
+  [FAIL] Content-Security-Policy (high)
+        No Content-Security-Policy header was sent.
+  [FAIL] Strict-Transport-Security (high)
+        No Strict-Transport-Security header was sent over HTTPS.
+  [FAIL] Clickjacking protection (medium)
+        Neither a restrictive X-Frame-Options nor CSP frame-ancestors was found.
+  [PASS] Server/version disclosure (low)
+        No version-identifying Server or X-Powered-By header found.
+  [PASS] TLS protocol version (critical)
+        Negotiated protocol TLSv1.3 is modern and acceptable.`,
+  },
 ];
 
 const SMALL_PROJECTS = [
@@ -373,10 +396,10 @@ function CountUp({ to, duration = 1400, suffix = "" }) {
 }
 
 const STATS_STRIP = [
-  { value: 4, suffix: "", label: "Maintained tools" },
+  { value: 5, suffix: "", label: "Maintained tools" },
   { value: 36, suffix: "k+", label: "Lines of Python" },
-  { value: 1217, suffix: "", label: "Tests passing" },
-  { value: 195, suffix: "", label: "Detection & policy rules" },
+  { value: 1342, suffix: "", label: "Tests passing" },
+  { value: 204, suffix: "", label: "Detection & policy rules" },
 ];
 
 function StatsStrip() {
@@ -628,10 +651,11 @@ function Hero({ cvOpen, setCvOpen }) {
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/70">
             Final-year CS student at Riga Technical University who builds security
-            tooling rather than just using it. Four maintained Python projects — a
+            tooling rather than just using it. Five maintained Python projects — a
             CI/CD security gate, an IaC misconfiguration scanner, a log detection
-            engine with MITRE ATT&CK mapping, and a CIS-aligned Linux hardening
-            auditor. Same principles throughout: offline, credential-free,
+            engine with MITRE ATT&CK mapping, a CIS-aligned Linux hardening
+            auditor, and a passive HTTP header and TLS auditor. Same principles
+            throughout: safe by default, credential-free,
             deterministic, SARIF output, reviewable in a pull request.
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-4">
